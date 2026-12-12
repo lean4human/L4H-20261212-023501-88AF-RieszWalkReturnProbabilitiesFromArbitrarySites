@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261212-023501-88AF-RieszWalkReturnProbabilitiesFromArbitrarySites",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For the half-line Riesz quantum walk defined by Hanaoka and Konno, compute the probability of being at the starting site $x$ after $t$ steps. Determine it for every starting site $x\\in\\mathbb{Z}_{\\ge 0}$, every time $t\\in\\mathbb{Z}_{\\ge 0}$, and every normalized complex initial state $(a,b)^{\\mathsf T}$ at $x$. With $\\Psi_0(y)=\\delta_{x,y}(a,b)^{\\mathsf T}$ the requested probability is\n$$\np_{x,t}(a,b)=|\\Psi_t^L(x)|^2+|\\Psi_t^R(x)|^2.\n$$\n\nThe Lean target checks the following finite formula for the requested probability. Write $e_{2r}=-r$ and $e_{2r+1}=r+1$. Let $G_j=(\\mu_{e_u-e_v})_{0\\le u,v< j}$, and let $\\Delta_j=\\det G_j$ with $\\Delta_0=1$. For $0\\le u\\le j$, let $C_{j,u}$ be the determinant obtained from $G_{j+1}$ by replacing column $u$ with the coordinate vector having a one in row $j$ and zeros elsewhere. Put\n$$\nS_t(j,k)=\n\\frac{\\left(\\displaystyle\\sum_{u=0}^j\\sum_{v=0}^k\n C_{j,u} C_{k,v}\\,\\mu_{t+e_u-e_v}\\right)^2}\n{\\Delta_j\\Delta_{j+1}\\Delta_k\\Delta_{k+1}},\n\\qquad\nR_{x,t}(k)=S_t(2x,k)+S_t(2x+1,k).\n$$\nEstablish $\\Delta_j>0$ for all $j\\ge 0$ and verify\n$$\np_{x,t}(a,b)=|a|^2 R_{x,t}(2x)+|b|^2 R_{x,t}(2x+1).\n$$",
+          "title": "Return probabilities from arbitrary starting sites of the Riesz walk",
+          "value": "An exact return law describes how the starting site and its initial coin state affect the dynamics of a quantum walk with a singular continuous spectral measure."
+        },
+        "zh": {
+          "statement": "对 Hanaoka 和 Konno 定义的半直线 Riesz 量子游走，计算经过 $t$ 步后位于出发站点 $x$ 的概率。求出每个起点 $x\\in\\mathbb{Z}_{\\ge 0}$、每个时刻 $t\\in\\mathbb{Z}_{\\ge 0}$，以及集中在 $x$ 的每个归一化复初态 $(a,b)^{\\mathsf T}$ 所对应的返回概率。若 $\\Psi_0(y)=\\delta_{x,y}(a,b)^{\\mathsf T}$，所求为\n$$\np_{x,t}(a,b)=|\\Psi_t^L(x)|^2+|\\Psi_t^R(x)|^2.\n$$\n\nLean 目标验证以下有限公式。令 $e_{2r}=-r$，$e_{2r+1}=r+1$。令 $G_j=(\\mu_{e_u-e_v})_{0\\le u,v< j}$，$\\Delta_j=\\det G_j$，并取 $\\Delta_0=1$。对 $0\\le u\\le j$，将 $G_{j+1}$ 的第 $u$ 列替换为仅第 $j$ 行为一、其余行为零的坐标向量，所得矩阵的行列式记为 $C_{j,u}$。令\n$$\nS_t(j,k)=\n\\frac{\\left(\\displaystyle\\sum_{u=0}^j\\sum_{v=0}^k\n C_{j,u} C_{k,v}\\,\\mu_{t+e_u-e_v}\\right)^2}\n{\\Delta_j\\Delta_{j+1}\\Delta_k\\Delta_{k+1}},\n\\qquad\nR_{x,t}(k)=S_t(2x,k)+S_t(2x+1,k).\n$$\n证明对所有 $j\\ge 0$ 都有 $\\Delta_j>0$，并验证\n$$\np_{x,t}(a,b)=|a|^2 R_{x,t}(2x)+|b|^2 R_{x,t}(2x+1).\n$$",
+          "title": "Riesz 游走从任意起点出发的返回概率",
+          "value": "精确返回概率刻画了起点及其初始币态如何影响具有奇异连续谱测度的量子游走。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Ryota Hanaoka",
+          "Norio Konno"
+        ],
+        "locator": "Section Six, final sentence, page fourteen of the cited preprint. The walk is defined in Section Two on pages two and three.",
+        "path": "README.md",
+        "prior_credit": "Hanaoka and Konno posed the arbitrary-start question, proved the return law at the origin, and gave the general Laurent-polynomial representation of the matrix elements of the evolution. The determinant formula is the publication target’s finite evaluation of that representation.",
+        "revision": "58d81f8bcf95a3f0b3c2e11cf5148cc50c5be5ec",
+        "sha256": "347c1f062cb436e47596eb5f60a523c4db7e95a925b9aecdf3b81afe1dafe9ca"
+      },
+      "state": "preparing",
+      "target_digest": "0197c6001a6caf76cbe914566bca0f0976fdd69b874b3098763bde5100af5b6a"
+    }
+  }
 }
