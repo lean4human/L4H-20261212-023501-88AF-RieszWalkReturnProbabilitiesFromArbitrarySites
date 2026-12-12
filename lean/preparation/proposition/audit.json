@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Index zero has its explicit base case. Negative indices use Euclidean remainders, and indices outside the multiples of four have moment zero.",
+      "clause": "signed-riesz-moments",
+      "conclusion": "The zeroth moment is one, each listed nonzero digit contributes a factor of one half, and every unsupported index returns zero.",
+      "definitions": "For a multiple of four, the recursion removes the lowest power and reads balanced digits by remainders zero, one and three. Remainder three implements a minus-one digit followed by a carry.",
+      "dependencies": "The fixed moment definition comes from Section Two, equation one. Natural recursion and integer quotient and remainder are supplied by Mathlib.",
+      "hypotheses": "The walk is constructed from the fixed base-four Riesz measure. The signed-power case uses positive exponents and a plus or minus one at each listed exponent.",
+      "nonvacuity": "The index four has one occupied digit and gives one half. Each recursive call for a nonzero input reduces its magnitude, so the given depth covers all its possible digits.",
+      "quantifiers": "The moment function is defined for every signed integer index. The case in equation one uses one or more distinct, strictly decreasing positive powers of four.",
+      "scope_and_credit": "The base-four moment rule is from Hanaoka and Konno’s Section Two. Their exposition cites Grunbaum and Velazquez for the Riesz moment and Schur data.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At output site zero, the left coordinate receives the previous right coordinate at zero. The right-coordinate formula is defined at zero, with coin index one and the right neighbor at one.",
+      "clause": "cgmv-forward-evolution",
+      "conclusion": "The update uses exactly the forward CGMV matrix of Section Two. The left output takes a left neighbor and a negative same-site coin term. The right output takes a positive same-site coin term and a right neighbor.",
+      "definitions": "The initial reduced Schur series divides the reduced-moment series by one plus the product of the series and its variable. The next series uses the coefficient of degree zero to implement the reduced Schur transform.",
+      "dependencies": "Section Two subsection One fixes the matrix orientation and rho. Subsection Two equations two and three give the reduced Schur transform and its placement in the full parameter sequence.",
+      "hypotheses": "For the given real, symmetric Riesz moments, the Verblunsky parameters are real. They vanish away from indices congruent to three modulo four, including every even index.",
+      "nonvacuity": "The source support pattern forces the even rho parameters to one and gives the first possibly nonzero coin parameter at index three. The walk applies to either basis coin state at any site.",
+      "quantifiers": "The Schur construction defines each nonnegative coefficient index and the evolution updates every nonnegative output site at every discrete step.",
+      "scope_and_credit": "The update represents the Hanaoka and Konno walk in the orientation they use on the preprint’s second page. The reduced recurrence is the one stated in their third page.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Both time zero and site zero belong to the quantifiers. At time zero, the localized state has return probability one for each admissible initial pair.",
+      "clause": "single-site-normalized-data",
+      "conclusion": "The left side of the final identity is the sum of the squared moduli of the left and right amplitudes at the start after the chosen number of steps.",
+      "definitions": "The state function uses the pair at the start site at time zero and the zero pair at every other site. The final evaluation uses the start site as the output site.",
+      "dependencies": "Section Two defines the half-line, the ordered amplitudes and the probability. Theorem Three dot One gives the normalized initial coin convention at the origin.",
+      "hypotheses": "The two initial components have squared moduli summing to one. The localization of the initial state is built into the state definition.",
+      "nonvacuity": "For any site, each of the two basis coin states satisfies the norm hypothesis. General normalized complex superpositions also lie in the domain.",
+      "quantifiers": "The conclusion ranges over every natural start site and every natural time, and over each ordered pair of complex initial amplitudes satisfying the unit condition.",
+      "scope_and_credit": "Hanaoka and Konno pose the arbitrary-start question on page fourteen. Their origin theorem supplies the normalization convention used at every start in this registration.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The size-zero Gram determinant uses the empty matrix and equals one. The first column replacement uses a one-by-one matrix and replaces its unique column with one.",
+      "clause": "laurent-gram-and-cramer-minors",
+      "conclusion": "The Gram determinant uses the first indicated number of Laurent monomials. The column replacement takes the next Gram matrix and substitutes the last coordinate unit vector in the specified column.",
+      "definitions": "The even Laurent exponents are nonpositive and the odd exponents are positive. The Gram entry takes the row exponent minus the column exponent in the moment function.",
+      "dependencies": "The Laurent monomial order is the one used before equation nine on page eight. Matrix determinant and finite indices are supplied by Mathlib.",
+      "hypotheses": "The moment function comes from the fixed Riesz measure. Determinants are defined over the rationals with size determined by the natural matrix parameter.",
+      "nonvacuity": "The Gram matrix of size one has a single entry equal to the zeroth moment, which is one. Every replacement index belongs to a nonempty finite index type.",
+      "quantifiers": "Laurent indices and matrix sizes are natural numbers. A replacement column is an index from zero through the indicated size parameter, inclusive.",
+      "scope_and_credit": "Hanaoka and Konno give the Laurent basis and matrix-element representation. The replaced-column determinants are the finite evaluation chosen for this registration.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The finite sums have one term in the corresponding index when an input or output index is zero. A zero time value is evaluated with the exponent difference alone.",
+      "clause": "finite-squared-matrix-elements",
+      "conclusion": "The squared matrix element divides the squared numerator by the product of the two adjacent Gram determinants from each side. A return factor sums the two output coordinates at a fixed site for one input coordinate.",
+      "definitions": "The numerator multiplies the two replaced-column determinants by the moment at time plus output exponent minus input exponent. It sums these products before squaring.",
+      "dependencies": "The Laurent spectral representation before equation nine motivates the row and column order. Cramer normalization in the registered formula uses the two adjacent Gram sizes for each basis vector.",
+      "hypotheses": "The Riesz moments and the Cramer coefficients are real rationals. The separate strict positivity clause entails that the four displayed denominator factors are nonzero.",
+      "nonvacuity": "The empty Gram determinant has value one and the first positive-dimensional Gram determinant also has value one. Higher denominators are addressed by the universal positivity conjunct.",
+      "quantifiers": "The coefficient sums include every row-basis index through the output index and every column-basis index through the input index, each inclusive.",
+      "scope_and_credit": "The paper supplies a general matrix-element identity and gives its explicit origin specialization. The finite determinant expression is the registered evaluation of that identity.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The universal claim includes dimension zero, whose determinant is one. Dimension one uses the zeroth Riesz moment, again equal to one.",
+      "clause": "positive-gram-determinants",
+      "conclusion": "Each Gram determinant must be strictly positive. This also ensures that the divisions in the formulas for squared matrix elements use positive denominators.",
+      "definitions": "The determinant is taken over the rational matrix of Riesz moment differences of the first Laurent exponents.",
+      "dependencies": "The moment rule is from equation one, and the Gram construction uses the Laurent sequence on page eight. Mathlib provides determinants over finite rational matrices.",
+      "hypotheses": "The Gram matrices use the fixed Riesz moments. The positivity assertion precedes the implication with the initial-state normalization hypothesis.",
+      "nonvacuity": "The matrix size ranges over all natural numbers, and the claim includes genuinely larger moment matrices alongside the empty and one-entry cases.",
+      "quantifiers": "The positivity claim is a separate universal assertion over all natural Gram dimensions, independent of the start site, the time and the initial amplitudes.",
+      "scope_and_credit": "Positivity is an explicit supporting proof obligation for the registered finite evaluation. It supplies the normalization required by the Laurent representation from Section Three.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At time zero the return is one for a normalized state. At site zero the prescribed boundary update gives the right-component mass at time one, as in Theorem Three dot One.",
+      "clause": "arbitrary-site-return-identity",
+      "conclusion": "The claim is the equality of the evolved position mass with the sum of the left and right input masses weighted by their respective return factors.",
+      "definitions": "The even coordinate is the left component and the next coordinate is the right one. Each receives a factor computed by summing the two squared outputs at the same site.",
+      "dependencies": "The identity uses the paper’s site probability and Laurent matrix-element convention. The separate positivity clause protects the denominator, and the Riesz moment support accounts for the absence of a mixed term.",
+      "hypotheses": "The two squared input moduli sum to one. The Riesz moments vanish outside multiples of four and the Laurent exponents of the two input coordinates have opposite parities.",
+      "nonvacuity": "The equality covers positive starting sites at positive times. For a fixed output coordinate and time, the moment parity permits contributions from at most one of the two input parities.",
+      "quantifiers": "The final equality holds for every natural site and time and every normalized pair of complex starting amplitudes, including both basis choices and their superpositions.",
+      "scope_and_credit": "The final sentence of Section Six is the arbitrary-start evaluation request of Hanaoka and Konno. The determinant formula is the registered candidate and the origin case is credited to their theorem.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "23f711b2d42e0bcc4d216176a94bfccdc37611376cc9d5a92b9f3d6c67eacb5b",
+  "repository": "lean4human/L4H-20261212-023501-88AF-RieszWalkReturnProbabilitiesFromArbitrarySites",
+  "reviewer_operation": "site-review-7UlnRtF3FuKXZ3Vca0oC4va6dHzj9em4zS_W92SRJjI",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The exact question is the last sentence of Section Six, corroborated by the final paragraph of Section Three. Section Two specifies the discrete half-line, complex two-coordinate evolution, moment law and site probability. Theorem Three dot One specifies normalized localized data at the origin and equation nine is preceded by the general Laurent matrix-element identity. The frozen statement extends the starting site to every nonnegative integer, retains all times and normalized complex initial states, and gives an explicit finite formula for the probability at the starting site. It includes the determinant positivity that sustains that expression. The source author credit applies to the question, the origin result and the spectral representation. The closed determinant evaluation is attributed to this registration.",
+  "source_digest": "347c1f062cb436e47596eb5f60a523c4db7e95a925b9aecdf3b81afe1dafe9ca",
+  "target_id": "proposition"
+}

@@ -1,0 +1,112 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Its Riesz moments are $\\mu_0=1$ and $\\mu_m=2^{-p}$ when $m=\\sum_{i=1}^p\\varepsilon_i4^{k_i}$ with $p\\ge1$, $k_1>\\cdots>k_p\\ge1$ and $\\varepsilon_i\\in\\{-1,1\\}$. All other moments vanish.",
+      "id": "signed-riesz-moments",
+      "lean_fragment": "  let signedDigitWeight : ℕ → ℤ → ℚ :=\n    Nat.rec (motive := fun _ => ℤ → ℚ)\n      (fun value => if value = 0 then 1 else 0)\n      (fun _ previous value =>\n        if value = 0 then 1\n        else\n          let quotient := value / 4\n          let remainder := value % 4\n          if remainder = 0 then previous quotient\n          else if remainder = 1 then previous quotient / 2\n          else if remainder = 3 then previous (quotient + 1) / 2\n          else 0)\n  let moment : ℤ → ℚ := fun index =>\n    if index % 4 = 0 then signedDigitWeight (index.natAbs + 1) (index / 4) else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use the base-four Riesz walk and the evolution $\\Psi_{t+1}=U^{(s)}\\Psi_t$ from Section Two.",
+      "id": "cgmv-forward-evolution",
+      "lean_fragment": "  let seriesSolve : (ℕ → ℚ) → (ℕ → ℚ) → ℕ → ℚ := fun numerator kernel degree =>\n    (Nat.rec (motive := fun _ => ℕ → ℚ)\n      (fun _ => 0)\n      (fun index previous coefficient =>\n        if coefficient = index then\n          numerator index +\n            Finset.sum (Finset.range index) (fun i =>\n              kernel (index - i - 1) * previous i)\n        else previous coefficient)\n      (degree + 1)) degree\n  let reducedMoments : ℕ → ℚ := fun degree => moment (4 * ((degree : ℤ) + 1))\n  let initialSchur : ℕ → ℚ :=\n    seriesSolve reducedMoments (fun degree => -reducedMoments degree)\n  let schurStep : (ℕ → ℚ) → ℕ → ℚ := fun coefficients =>\n    let first := coefficients 0\n    let scale := 1 - first ^ 2\n    seriesSolve\n      (fun degree => coefficients (degree + 1) / scale)\n      (fun degree => first * coefficients (degree + 1) / scale)\n  let verblunsky : ℕ → ℚ := fun index =>\n    if index % 4 = 3 then\n      (Nat.rec (motive := fun _ => ℕ → ℚ) initialSchur\n        (fun _ coefficients => schurStep coefficients) (index / 4)) 0\n    else 0\n  let coin : ℕ → ℂ := fun index => Complex.ofReal ((verblunsky index : ℚ) : ℝ)\n  let rho : ℕ → ℂ := fun index =>\n    Complex.ofReal (Real.sqrt (1 - ((verblunsky index : ℚ) : ℝ) ^ 2))\n  let state : ℕ → ℂ → ℂ → ℕ → ℕ → ℂ × ℂ := fun start left right time =>\n    Nat.rec (motive := fun _ => ℕ → ℂ × ℂ)\n      (fun site => if site = start then (left, right) else (0, 0))\n      (fun _ previous site =>\n        let nextLeft :=\n          if site = 0 then (previous 0).2\n          else\n            rho (2 * site - 1) * (previous (site - 1)).1 -\n              coin (2 * site - 1) * (previous site).2\n        let nextRight :=\n          coin (2 * site + 1) * (previous site).1 +\n            rho (2 * site + 1) * (previous (site + 1)).2\n        (nextLeft, nextRight))\n      time",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Determine it for every starting site $x\\in\\mathbb{Z}_{\\ge 0}$, every time $t\\in\\mathbb{Z}_{\\ge 0}$, and every normalized complex initial state $(a,b)^{\\mathsf T}$ at $x$. With $\\Psi_0(y)=\\delta_{x,y}(a,b)^{\\mathsf T}$ the requested probability is",
+      "id": "single-site-normalized-data",
+      "lean_fragment": "  ∀ (site time : ℕ) (left right : ℂ),\n    Complex.normSq left + Complex.normSq right = 1 →\n    let atStart := state site left right time site\n    Complex.normSq atStart.1 + Complex.normSq atStart.2 =",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $e_{2r}=-r$ and $e_{2r+1}=r+1$. Let $G_j=(\\mu_{e_u-e_v})_{0\\le u,v< j}$, and let $\\Delta_j=\\det G_j$ with $\\Delta_0=1$. For $0\\le u\\le j$, let $C_{j,u}$ be the determinant obtained from $G_{j+1}$ by replacing column $u$ with the coordinate vector having a one in row $j$ and zeros elsewhere.",
+      "id": "laurent-gram-and-cramer-minors",
+      "lean_fragment": "  let exponent : ℕ → ℤ := fun j =>\n    if j % 2 = 0 then -((j / 2 : ℕ) : ℤ) else ((j / 2 : ℕ) : ℤ) + 1\n  let gramEntry : ℕ → ℕ → ℚ := fun i j => moment (exponent i - exponent j)\n  let gramDet : ℕ → ℚ := fun j =>\n    Matrix.det (fun (row col : Fin j) => gramEntry row.val col.val)\n  let replacedColumnDet : (j : ℕ) → Fin (j + 1) → ℚ := fun j u =>\n    Matrix.det (fun (row col : Fin (j + 1)) =>\n      if col = u then (if row.val = j then 1 else 0) else gramEntry row.val col.val)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\nS_t(j,k)=\n\\frac{\\left(\\displaystyle\\sum_{u=0}^j\\sum_{v=0}^k\n C_{j,u} C_{k,v}\\,\\mu_{t+e_u-e_v}\\right)^2}\n{\\Delta_j\\Delta_{j+1}\\Delta_k\\Delta_{k+1}},\n\\qquad\nR_{x,t}(k)=S_t(2x,k)+S_t(2x+1,k).\n$$",
+      "id": "finite-squared-matrix-elements",
+      "lean_fragment": "  let numerator : ℕ → ℕ → ℕ → ℚ := fun time j k =>\n    Finset.sum (Finset.univ : Finset (Fin (j + 1))) (fun u =>\n      Finset.sum (Finset.univ : Finset (Fin (k + 1))) (fun v =>\n        replacedColumnDet j u * replacedColumnDet k v *\n          moment ((time : ℤ) + exponent u.val - exponent v.val)))\n  let transitionSquare : ℕ → ℕ → ℕ → ℚ := fun time j k =>\n    (numerator time j k) ^ 2 /\n      (gramDet j * gramDet (j + 1) * gramDet k * gramDet (k + 1))\n  let returnFactor : ℕ → ℕ → ℕ → ℚ := fun site time k =>\n    transitionSquare time (2 * site) k + transitionSquare time (2 * site + 1) k",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Establish $\\Delta_j>0$ for all $j\\ge 0$ and verify",
+      "id": "positive-gram-determinants",
+      "lean_fragment": "  let gramEntry : ℕ → ℕ → ℚ := fun i j => moment (exponent i - exponent j)\n  let gramDet : ℕ → ℚ := fun j =>\n    Matrix.det (fun (row col : Fin j) => gramEntry row.val col.val)\n  let replacedColumnDet : (j : ℕ) → Fin (j + 1) → ℚ := fun j u =>\n    Matrix.det (fun (row col : Fin (j + 1)) =>\n      if col = u then (if row.val = j then 1 else 0) else gramEntry row.val col.val)\n  let numerator : ℕ → ℕ → ℕ → ℚ := fun time j k =>\n    Finset.sum (Finset.univ : Finset (Fin (j + 1))) (fun u =>\n      Finset.sum (Finset.univ : Finset (Fin (k + 1))) (fun v =>\n        replacedColumnDet j u * replacedColumnDet k v *\n          moment ((time : ℤ) + exponent u.val - exponent v.val)))\n  let transitionSquare : ℕ → ℕ → ℕ → ℚ := fun time j k =>\n    (numerator time j k) ^ 2 /\n      (gramDet j * gramDet (j + 1) * gramDet k * gramDet (k + 1))\n  let returnFactor : ℕ → ℕ → ℕ → ℚ := fun site time k =>\n    transitionSquare time (2 * site) k + transitionSquare time (2 * site + 1) k\n  (∀ j : ℕ, 0 < gramDet j) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\np_{x,t}(a,b)=|a|^2 R_{x,t}(2x)+|b|^2 R_{x,t}(2x+1).\n$$",
+      "id": "arbitrary-site-return-identity",
+      "lean_fragment": "  let returnFactor : ℕ → ℕ → ℕ → ℚ := fun site time k =>\n    transitionSquare time (2 * site) k + transitionSquare time (2 * site + 1) k\n  (∀ j : ℕ, 0 < gramDet j) ∧\n  ∀ (site time : ℕ) (left right : ℂ),\n    Complex.normSq left + Complex.normSq right = 1 →\n    let atStart := state site left right time site\n    Complex.normSq atStart.1 + Complex.normSq atStart.2 =\n      Complex.normSq left * (returnFactor site time (2 * site) : ℝ) +\n        Complex.normSq right * (returnFactor site time (2 * site + 1) : ℝ)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-58d81f8bcf95a3f0b3c2e11cf5148cc50c5be5ec",
+  "reading": {
+    "en": {
+      "contribution": "The registered target gives a finite determinant expression for the return at every site and time with a normalized complex coin state. It also requires strict positivity of every Gram determinant.",
+      "credit": "Ryota Hanaoka and Norio Konno posed the arbitrary-start question, proved the origin return law and gave the general Laurent matrix-element identity. The finite determinant expression is the formula proposed for this registration.",
+      "motivation": "The origin return law leaves open how the starting site affects the dynamics of the half-line Riesz walk. Hanaoka and Konno ask for the return probability from each starting location.",
+      "statement": "For the half-line Riesz quantum walk defined by Hanaoka and Konno, compute the probability of being at the starting site $x$ after $t$ steps. Determine it for every starting site $x\\in\\mathbb{Z}_{\\ge 0}$, every time $t\\in\\mathbb{Z}_{\\ge 0}$, and every normalized complex initial state $(a,b)^{\\mathsf T}$ at $x$. With $\\Psi_0(y)=\\delta_{x,y}(a,b)^{\\mathsf T}$ the requested probability is\n$$\np_{x,t}(a,b)=|\\Psi_t^L(x)|^2+|\\Psi_t^R(x)|^2.\n$$\n\nThe Lean target checks the following finite formula for the requested probability. Write $e_{2r}=-r$ and $e_{2r+1}=r+1$. Let $G_j=(\\mu_{e_u-e_v})_{0\\le u,v< j}$, and let $\\Delta_j=\\det G_j$ with $\\Delta_0=1$. For $0\\le u\\le j$, let $C_{j,u}$ be the determinant obtained from $G_{j+1}$ by replacing column $u$ with the coordinate vector having a one in row $j$ and zeros elsewhere. Put\n$$\nS_t(j,k)=\n\\frac{\\left(\\displaystyle\\sum_{u=0}^j\\sum_{v=0}^k\n C_{j,u} C_{k,v}\\,\\mu_{t+e_u-e_v}\\right)^2}\n{\\Delta_j\\Delta_{j+1}\\Delta_k\\Delta_{k+1}},\n\\qquad\nR_{x,t}(k)=S_t(2x,k)+S_t(2x+1,k).\n$$\nEstablish $\\Delta_j>0$ for all $j\\ge 0$ and verify\n$$\np_{x,t}(a,b)=|a|^2 R_{x,t}(2x)+|b|^2 R_{x,t}(2x+1).\n$$",
+      "title": "Return probabilities from arbitrary starting sites of the Riesz walk"
+    },
+    "zh": {
+      "contribution": "本次登记给出一个有限行列式公式，适用于每个站点、每个非负整数时刻和每个归一化复币态，并要求所有 Gram 行列式严格为正。",
+      "credit": "任意起点的求值问题由 Ryota Hanaoka 和 Norio Konno 提出。两位作者证明了原点返回公式，并给出演化矩阵元的 Laurent 表示。有限行列式公式是本次登记采用的候选表达。",
+      "motivation": "原点处的返回概率已经求出。Hanaoka 和 Konno 进一步询问从任意站点出发的返回概率，以刻画起点对半直线 Riesz 游走的影响。",
+      "statement": "对 Hanaoka 和 Konno 定义的半直线 Riesz 量子游走，计算经过 $t$ 步后位于出发站点 $x$ 的概率。求出每个起点 $x\\in\\mathbb{Z}_{\\ge 0}$、每个时刻 $t\\in\\mathbb{Z}_{\\ge 0}$，以及集中在 $x$ 的每个归一化复初态 $(a,b)^{\\mathsf T}$ 所对应的返回概率。若 $\\Psi_0(y)=\\delta_{x,y}(a,b)^{\\mathsf T}$，所求为\n$$\np_{x,t}(a,b)=|\\Psi_t^L(x)|^2+|\\Psi_t^R(x)|^2.\n$$\n\nLean 目标验证以下有限公式。令 $e_{2r}=-r$，$e_{2r+1}=r+1$。令 $G_j=(\\mu_{e_u-e_v})_{0\\le u,v< j}$，$\\Delta_j=\\det G_j$，并取 $\\Delta_0=1$。对 $0\\le u\\le j$，将 $G_{j+1}$ 的第 $u$ 列替换为仅第 $j$ 行为一、其余行为零的坐标向量，所得矩阵的行列式记为 $C_{j,u}$。令\n$$\nS_t(j,k)=\n\\frac{\\left(\\displaystyle\\sum_{u=0}^j\\sum_{v=0}^k\n C_{j,u} C_{k,v}\\,\\mu_{t+e_u-e_v}\\right)^2}\n{\\Delta_j\\Delta_{j+1}\\Delta_k\\Delta_{k+1}},\n\\qquad\nR_{x,t}(k)=S_t(2x,k)+S_t(2x+1,k).\n$$\n证明对所有 $j\\ge 0$ 都有 $\\Delta_j>0$，并验证\n$$\np_{x,t}(a,b)=|a|^2 R_{x,t}(2x)+|b|^2 R_{x,t}(2x+1).\n$$",
+      "title": "Riesz 游走从任意起点出发的返回概率"
+    }
+  },
+  "repository": "lean4human/L4H-20261212-023501-88AF-RieszWalkReturnProbabilitiesFromArbitrarySites",
+  "review_scope": {
+    "boundary_cases": "The target includes the origin, time zero and the empty Gram matrix. Its origin boundary update uses the previous right coordinate as the new left coordinate.",
+    "correspondence": {
+      "conclusion": "The registration gives a concrete finite evaluation of the requested return probability and explicitly requires strict positivity of each Gram determinant in the evaluation.",
+      "correspondence": "The localized state and forward evolution compute the left side of the requested equality. The right side uses rational squared matrix elements summed over the two output coordinates at the starting site.",
+      "definitions": "Section Two fixes the base-four moments, reduced Schur transform, half-line CGMV dynamics and two-component site probability. The ordered Laurent exponents follow the basis on page eight.",
+      "hypotheses": "The initial state is concentrated at the specified site and has two complex components of total squared norm one. The walk uses the fixed Section Two Riesz measure.",
+      "reviewer": "site-review-7UlnRtF3FuKXZ3Vca0oC4va6dHzj9em4zS_W92SRJjI",
+      "scope": "The registered formula addresses the arbitrary-start question for the original base-four walk. The source supplies the origin theorem and the general Laurent representation. The displayed determinant formula belongs to this registration.",
+      "source_statement": "The final sentence of Section Six asks for the return probability of the Riesz walk starting from any location. The last paragraph of Section Three discusses the difficulty of computing it away from the origin."
+    },
+    "dependencies": "The frozen target imports Mathlib. Its mathematical references are the original walk and moment definitions in Section Two and the return law and Laurent representation in Section Three.",
+    "domains": "Sites, time steps, Laurent indices and matrix sizes are natural numbers. Initial amplitudes are complex, moments and determinants are rational, and the returned mass is real.",
+    "nonvacuity": "The initial norm condition admits both basis coin states at every start. The equality universally includes all positive times and all positive start sites.",
+    "preparer": "site-publication-58d81f8bcf95a3f0b3c2e11cf5148cc50c5be5ec",
+    "reviewer": "site-review-7UlnRtF3FuKXZ3Vca0oC4va6dHzj9em4zS_W92SRJjI",
+    "source_sha256": "347c1f062cb436e47596eb5f60a523c4db7e95a925b9aecdf3b81afe1dafe9ca",
+    "target_digest": "0197c6001a6caf76cbe914566bca0f0976fdd69b874b3098763bde5100af5b6a"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Ryota Hanaoka",
+      "Norio Konno"
+    ],
+    "locator": "Section Six, final sentence, page fourteen of the cited preprint. The walk is defined in Section Two on pages two and three.",
+    "path": "README.md",
+    "prior_credit": "Hanaoka and Konno posed the arbitrary-start question, proved the return law at the origin, and gave the general Laurent-polynomial representation of the matrix elements of the evolution. The determinant formula is the publication target’s finite evaluation of that representation.",
+    "revision": "58d81f8bcf95a3f0b3c2e11cf5148cc50c5be5ec",
+    "sha256": "347c1f062cb436e47596eb5f60a523c4db7e95a925b9aecdf3b81afe1dafe9ca"
+  },
+  "source_digest": "347c1f062cb436e47596eb5f60a523c4db7e95a925b9aecdf3b81afe1dafe9ca",
+  "sources": {
+    "README.md": {
+      "sha256": "347c1f062cb436e47596eb5f60a523c4db7e95a925b9aecdf3b81afe1dafe9ca"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  let signedDigitWeight : ℕ → ℤ → ℚ :=\n    Nat.rec (motive := fun _ => ℤ → ℚ)\n      (fun value => if value = 0 then 1 else 0)\n      (fun _ previous value =>\n        if value = 0 then 1\n        else\n          let quotient := value / 4\n          let remainder := value % 4\n          if remainder = 0 then previous quotient\n          else if remainder = 1 then previous quotient / 2\n          else if remainder = 3 then previous (quotient + 1) / 2\n          else 0)\n  let moment : ℤ → ℚ := fun index =>\n    if index % 4 = 0 then signedDigitWeight (index.natAbs + 1) (index / 4) else 0\n  let seriesSolve : (ℕ → ℚ) → (ℕ → ℚ) → ℕ → ℚ := fun numerator kernel degree =>\n    (Nat.rec (motive := fun _ => ℕ → ℚ)\n      (fun _ => 0)\n      (fun index previous coefficient =>\n        if coefficient = index then\n          numerator index +\n            Finset.sum (Finset.range index) (fun i =>\n              kernel (index - i - 1) * previous i)\n        else previous coefficient)\n      (degree + 1)) degree\n  let reducedMoments : ℕ → ℚ := fun degree => moment (4 * ((degree : ℤ) + 1))\n  let initialSchur : ℕ → ℚ :=\n    seriesSolve reducedMoments (fun degree => -reducedMoments degree)\n  let schurStep : (ℕ → ℚ) → ℕ → ℚ := fun coefficients =>\n    let first := coefficients 0\n    let scale := 1 - first ^ 2\n    seriesSolve\n      (fun degree => coefficients (degree + 1) / scale)\n      (fun degree => first * coefficients (degree + 1) / scale)\n  let verblunsky : ℕ → ℚ := fun index =>\n    if index % 4 = 3 then\n      (Nat.rec (motive := fun _ => ℕ → ℚ) initialSchur\n        (fun _ coefficients => schurStep coefficients) (index / 4)) 0\n    else 0\n  let coin : ℕ → ℂ := fun index => Complex.ofReal ((verblunsky index : ℚ) : ℝ)\n  let rho : ℕ → ℂ := fun index =>\n    Complex.ofReal (Real.sqrt (1 - ((verblunsky index : ℚ) : ℝ) ^ 2))\n  let state : ℕ → ℂ → ℂ → ℕ → ℕ → ℂ × ℂ := fun start left right time =>\n    Nat.rec (motive := fun _ => ℕ → ℂ × ℂ)\n      (fun site => if site = start then (left, right) else (0, 0))\n      (fun _ previous site =>\n        let nextLeft :=\n          if site = 0 then (previous 0).2\n          else\n            rho (2 * site - 1) * (previous (site - 1)).1 -\n              coin (2 * site - 1) * (previous site).2\n        let nextRight :=\n          coin (2 * site + 1) * (previous site).1 +\n            rho (2 * site + 1) * (previous (site + 1)).2\n        (nextLeft, nextRight))\n      time\n  let exponent : ℕ → ℤ := fun j =>\n    if j % 2 = 0 then -((j / 2 : ℕ) : ℤ) else ((j / 2 : ℕ) : ℤ) + 1\n  let gramEntry : ℕ → ℕ → ℚ := fun i j => moment (exponent i - exponent j)\n  let gramDet : ℕ → ℚ := fun j =>\n    Matrix.det (fun (row col : Fin j) => gramEntry row.val col.val)\n  let replacedColumnDet : (j : ℕ) → Fin (j + 1) → ℚ := fun j u =>\n    Matrix.det (fun (row col : Fin (j + 1)) =>\n      if col = u then (if row.val = j then 1 else 0) else gramEntry row.val col.val)\n  let numerator : ℕ → ℕ → ℕ → ℚ := fun time j k =>\n    Finset.sum (Finset.univ : Finset (Fin (j + 1))) (fun u =>\n      Finset.sum (Finset.univ : Finset (Fin (k + 1))) (fun v =>\n        replacedColumnDet j u * replacedColumnDet k v *\n          moment ((time : ℤ) + exponent u.val - exponent v.val)))\n  let transitionSquare : ℕ → ℕ → ℕ → ℚ := fun time j k =>\n    (numerator time j k) ^ 2 /\n      (gramDet j * gramDet (j + 1) * gramDet k * gramDet (k + 1))\n  let returnFactor : ℕ → ℕ → ℕ → ℚ := fun site time k =>\n    transitionSquare time (2 * site) k + transitionSquare time (2 * site + 1) k\n  (∀ j : ℕ, 0 < gramDet j) ∧\n  ∀ (site time : ℕ) (left right : ℂ),\n    Complex.normSq left + Complex.normSq right = 1 →\n    let atStart := state site left right time site\n    Complex.normSq atStart.1 + Complex.normSq atStart.2 =\n      Complex.normSq left * (returnFactor site time (2 * site) : ℝ) +\n        Complex.normSq right * (returnFactor site time (2 * site + 1) : ℝ)\n",
+    "state": "preparing",
+    "target_digest": "0197c6001a6caf76cbe914566bca0f0976fdd69b874b3098763bde5100af5b6a"
+  },
+  "target_id": "proposition"
+}

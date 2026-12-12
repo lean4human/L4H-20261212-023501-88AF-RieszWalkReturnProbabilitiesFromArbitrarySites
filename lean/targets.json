@@ -24,6 +24,30 @@
           "value": "精确返回概率刻画了起点及其初始币态如何影响具有奇异连续谱测度的量子游走。"
         }
       },
+      "review": {
+        "boundary_cases": "The target includes the origin, time zero and the empty Gram matrix. Its origin boundary update uses the previous right coordinate as the new left coordinate.",
+        "correspondence": {
+          "conclusion": "The registration gives a concrete finite evaluation of the requested return probability and explicitly requires strict positivity of each Gram determinant in the evaluation.",
+          "correspondence": "The localized state and forward evolution compute the left side of the requested equality. The right side uses rational squared matrix elements summed over the two output coordinates at the starting site.",
+          "definitions": "Section Two fixes the base-four moments, reduced Schur transform, half-line CGMV dynamics and two-component site probability. The ordered Laurent exponents follow the basis on page eight.",
+          "hypotheses": "The initial state is concentrated at the specified site and has two complex components of total squared norm one. The walk uses the fixed Section Two Riesz measure.",
+          "reviewer": "site-review-7UlnRtF3FuKXZ3Vca0oC4va6dHzj9em4zS_W92SRJjI",
+          "scope": "The registered formula addresses the arbitrary-start question for the original base-four walk. The source supplies the origin theorem and the general Laurent representation. The displayed determinant formula belongs to this registration.",
+          "source_statement": "The final sentence of Section Six asks for the return probability of the Riesz walk starting from any location. The last paragraph of Section Three discusses the difficulty of computing it away from the origin."
+        },
+        "dependencies": "The frozen target imports Mathlib. Its mathematical references are the original walk and moment definitions in Section Two and the return law and Laurent representation in Section Three.",
+        "domains": "Sites, time steps, Laurent indices and matrix sizes are natural numbers. Initial amplitudes are complex, moments and determinants are rational, and the returned mass is real.",
+        "evidence": {
+          "audit_sha256": "73ecde6db2906031015d64bc9cf471fb9aafb994bd01be6735ab63fa6e74aef0",
+          "owner_pull_request": 1,
+          "proposal_sha256": "23f711b2d42e0bcc4d216176a94bfccdc37611376cc9d5a92b9f3d6c67eacb5b"
+        },
+        "nonvacuity": "The initial norm condition admits both basis coin states at every start. The equality universally includes all positive times and all positive start sites.",
+        "preparer": "site-publication-58d81f8bcf95a3f0b3c2e11cf5148cc50c5be5ec",
+        "reviewer": "site-review-7UlnRtF3FuKXZ3Vca0oC4va6dHzj9em4zS_W92SRJjI",
+        "source_sha256": "347c1f062cb436e47596eb5f60a523c4db7e95a925b9aecdf3b81afe1dafe9ca",
+        "target_digest": "0197c6001a6caf76cbe914566bca0f0976fdd69b874b3098763bde5100af5b6a"
+      },
       "source": {
         "authors": [
           "Ryota Hanaoka",
@@ -35,7 +59,7 @@
         "revision": "58d81f8bcf95a3f0b3c2e11cf5148cc50c5be5ec",
         "sha256": "347c1f062cb436e47596eb5f60a523c4db7e95a925b9aecdf3b81afe1dafe9ca"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "0197c6001a6caf76cbe914566bca0f0976fdd69b874b3098763bde5100af5b6a"
     }
   }
